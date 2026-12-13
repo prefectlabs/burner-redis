@@ -2969,3 +2969,6 @@ fn parse_score_arg(arg: &Bytes) -> ScoreBound {
         }
     }
 }
+
+#[cfg(test)]
+mod range_tests;
