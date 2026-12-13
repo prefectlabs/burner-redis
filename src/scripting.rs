@@ -1106,7 +1106,10 @@ fn dispatch_command_inner(
                         let lower = min.lower_btree_bound();
                         let max_val = max.value();
                         let max_inclusive = max.is_inclusive();
-                        let base: Vec<_> = zset
+                        let (offset, count) = zbs_limit.unwrap_or((0, -1));
+                        // Redis treats a negative count as all remaining members.
+                        let count = usize::try_from(count).unwrap_or(usize::MAX);
+                        let result: Vec<RedisValue> = zset
                             .by_score
                             .range((lower, std::ops::Bound::Unbounded))
                             // Skip members at the lower-bound score when it is exclusive
@@ -1120,21 +1123,8 @@ fn dispatch_command_inner(
                                     score.0 < max_val
                                 }
                             })
-                            .collect();
-
-                        // Apply LIMIT if present
-                        let limited: Box<dyn Iterator<Item = &_>> = match zbs_limit {
-                            Some((offset, count)) => {
-                                if count < 0 {
-                                    Box::new(base.iter().skip(offset))
-                                } else {
-                                    Box::new(base.iter().skip(offset).take(count as usize))
-                                }
-                            }
-                            None => Box::new(base.iter()),
-                        };
-
-                        let result: Vec<RedisValue> = limited
+                            .skip(offset)
+                            .take(count)
                             .flat_map(|((score, member), _)| {
                                 if zbs_withscores {
                                     vec![
