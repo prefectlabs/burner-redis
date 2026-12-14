@@ -128,7 +128,7 @@ jobs:
           - os: macos-15-intel
             target: x86_64
             manylinux: auto
-          - os: macos-14
+          - os: macos-15
             target: aarch64
             manylinux: auto
           - os: windows-latest
