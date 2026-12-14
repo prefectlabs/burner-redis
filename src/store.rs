@@ -38,19 +38,22 @@ impl SortedSet {
         min: Bound<f64>,
         max: Bound<f64>,
     ) -> impl Iterator<Item = &(OrderedFloat<f64>, Bytes)> {
-        // An arbitrary byte string has no greatest value, so skip ties for an open lower bound.
-        let start = match min {
-            Bound::Included(lo) | Bound::Excluded(lo) => Bound::Included((OrderedFloat(lo), Bytes::new())),
-            Bound::Unbounded => Bound::Unbounded,
+        // Seek past all tied members. Positive infinity has no successor.
+        let first = match min {
+            Bound::Included(lo) => lo,
+            Bound::Excluded(lo) => lo.next_up(),
+            Bound::Unbounded => f64::NEG_INFINITY,
         };
+        let empty = min == Bound::Excluded(f64::INFINITY);
         self.by_score
-            .range((start, Bound::Unbounded))
+            .range((OrderedFloat(first), Bytes::new())..)
             .map(|(key, _)| key)
-            .skip_while(move |(score, _)| matches!(min, Bound::Excluded(lo) if score.0 == lo))
-            .take_while(move |(score, _)| match max {
-                Bound::Included(hi) => score.0 <= hi,
-                Bound::Excluded(hi) => score.0 < hi,
-                Bound::Unbounded => true,
+            .take_while(move |(score, _)| {
+                !empty && match max {
+                    Bound::Included(hi) => score.0 <= hi,
+                    Bound::Excluded(hi) => score.0 < hi,
+                    Bound::Unbounded => true,
+                }
             })
     }
 
