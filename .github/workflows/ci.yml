@@ -83,6 +83,8 @@ jobs:
             target: x86_64
           - os: ubuntu-latest
             target: aarch64
+          - os: ubuntu-latest
+            target: riscv64
           - os: macos-15-intel
             target: x86_64
           - os: macos-15

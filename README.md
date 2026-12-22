@@ -12,7 +12,7 @@ Built to back [docket](https://github.com/chrisguidry/docket) and self-hosted [P
 pip install burner-redis
 ```
 
-Requires Python 3.10+. Pre-built wheels available for Linux (x86_64, aarch64), macOS (x86_64, arm64), and Windows (x86_64, arm64).
+Requires Python 3.10+. Pre-built wheels available for Linux (x86_64, aarch64, riscv64), macOS (x86_64, arm64), and Windows (x86_64, arm64).
 
 ## Quick start
 
